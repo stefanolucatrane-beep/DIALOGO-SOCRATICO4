@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chi mi vuole bene davvero? – Fumetto Animato</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --soc:    #2A8A4C;
+      --ari:    #7C3AED;
+      --pao:    #DC2626;
+      --bg:     #faf7ff;
+      --ink:    #1a1a1a;
+      --surface:#ffffff;
+      --muted:  #666;
+      --shadow: 4px 4px 0 #1a1a1a;
+    }
+
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: #c4b5fd; border-radius: 3px; }
+
+    body {
+      background: var(--bg);
+      font-family: 'Nunito', sans-serif;
+      color: var(--ink);
+      padding: 28px 16px 72px;
+      overflow-x: hidden;
+    }
+
+    /* ── PROGRESS BAR ── */
+    #progress {
+      position: fixed;
+      top: 0; left: 0; height: 4px;
+      background: linear-gradient(90deg, var(--ari), var(--soc), var(--pao));
+      width: 0%;
+      z-index: 999;
+      border-radius: 0 2px 2px 0;
+      transition: width .1s linear;
+    }
+
+    /* ── BACKGROUND CANVAS ── */
+    #particles {
+      position: fixed; inset: 0;
+      pointer-events: none; z-index: 0;
+      opacity: 0.3;
+    }
+
+    /* ── HEADER ── */
+    header {
+      text-align: center;
+      margin-bottom: 32px;
+      position: relative; z-index: 1;
+    }
+    header h1 {
+      font-family: 'Bangers', cursive;
+      font-size: clamp(28px, 6.5vw, 54px);
+      letter-spacing: 3px;
+      color: var(--ink);
+      line-height: 1.1;
+      animation: titleDrop .9s cubic-bezier(.36,.07,.19,.97) both;
+    }
+    @keyframes titleDrop {
+      0%  { opacity:0; transform: translateY(-30px) scale(1.1); }
+      60% { transform: translateY(4px) scale(0.98); }
+      100%{ opacity:1; transform: translateY(0) scale(1); }
+    }
+    header p {
+      font-size: 14px; color: var(--muted);
+      margin-top: 8px; letter-spacing: .4px;
+      animation: fadeUp .8s .5s both;
+    }
+
+    /* ── LEGEND ── */
+    .legend {
+      display: flex; flex-wrap: wrap;
+      justify-content: center; gap: 10px;
+      margin-bottom: 28px;
+      position: relative; z-index: 1;
+      animation: fadeUp .8s .7s both;
+    }
+    .legend-item {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 12px; font-weight: 700;
+      letter-spacing: .5px; text-transform: uppercase;
+      background: #fff; border: 2px solid var(--ink);
+      border-radius: 20px; padding: 4px 12px;
+      box-shadow: 2px 2px 0 var(--ink);
+      transition: transform .15s, box-shadow .15s;
+    }
+    .legend-item:hover {
+      transform: translateY(-2px);
+      box-shadow: 4px 4px 0 var(--ink);
+    }
+    .legend-dot {
+      width: 12px; height: 12px;
+      border-radius: 50%; border: 2px solid var(--ink);
+    }
+
+    /* ── COMIC LAYOUT ── */
+    .comic {
+      max-width: 780px; margin: 0 auto;
+      display: flex; flex-direction: column; gap: 8px;
+      position: relative; z-index: 1;
+    }
+
+    .scene-label {
+      font-size: 11px; font-weight: 700;
+      letter-spacing: 2.5px; text-transform: uppercase;
+      color: var(--muted);
+      margin-top: 20px; margin-bottom: 6px;
+      padding-left: 8px;
+      border-left: 4px solid var(--ink);
+      opacity: 0; transform: translateX(-20px);
+      transition: opacity .5s, transform .5s;
+    }
+    .scene-label.visible { opacity: 1; transform: translateX(0); }
+
+    .row { display: grid; gap: 8px; }
+    .r1  { grid-template-columns: 1fr; }
+    .r2  { grid-template-columns: 1fr 1fr; }
+
+    /* ── PANEL ── */
+    .panel {
+      border: 3px solid var(--ink);
+      border-radius: 8px;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      display: flex; flex-direction: column;
+      min-height: 185px;
+      position: relative;
+      opacity: 0; transform: translateY(28px) scale(0.97);
+      transition: opacity .55s ease, transform .55s ease, box-shadow .2s;
+    }
+    .panel.visible { opacity: 1; transform: translateY(0) scale(1); }
+    .panel:hover {
+      box-shadow: 7px 7px 0 var(--ink);
+      transform: translateY(-3px) scale(1.01);
+    }
+
+    .panel-bg {
+      position: absolute; inset: 0;
+      font-size: 95px;
+      display: flex; align-items: center; justify-content: center;
+      opacity: .06; pointer-events: none; z-index: 0; user-select: none;
+      animation: bgPulse 4s ease-in-out infinite;
+    }
+    @keyframes bgPulse {
+      0%,100% { transform: scale(1); }
+      50%      { transform: scale(1.07); }
+    }
+
+    .panel-inner {
+      position: relative; z-index: 1;
+      display: flex; flex-direction: column;
+      height: 100%; padding: 10px; gap: 7px;
+    }
+
+    .p-purple { background: #f5f3ff; }
+    .p-rose   { background: #fff1f3; }
+    .p-green  { background: #f0fdf4; }
+    .p-amber  { background: #fffbeb; }
+    .p-blue   { background: #eff6ff; }
+
+    /* ── CHARACTERS ── */
+    .chars {
+      display: flex; align-items: flex-end;
+      justify-content: center; gap: 14px;
+      flex: 1; padding: 4px 0 2px;
+    }
+    .char { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+    .char-emoji {
+      font-size: 40px; line-height: 1;
+      display: inline-block;
+      animation: charBob 2.6s ease-in-out infinite;
+    }
+    .char:nth-child(2) .char-emoji { animation-delay: .45s; }
+    .char:nth-child(3) .char-emoji { animation-delay: .9s; }
+    @keyframes charBob {
+      0%,100% { transform: translateY(0); }
+      50%      { transform: translateY(-6px); }
+    }
+    .char-name {
+      font-size: 9px; font-weight: 700;
+      letter-spacing: .6px; text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    /* ── BUBBLES ── */
+    .bubble {
+      border: 2.5px solid var(--ink);
+      border-radius: 14px;
+      padding: 6px 10px;
+      font-size: 12px; line-height: 1.45;
+      background: #fff;
+      opacity: 0; transform: scale(0.85);
+      transition: opacity .38s ease, transform .38s ease;
+    }
+    .panel.visible .bubble { opacity: 1; transform: scale(1); }
+    .panel.visible .bubble:nth-child(1) { transition-delay: .12s; }
+    .panel.visible .bubble:nth-child(2) { transition-delay: .28s; }
+    .panel.visible .bubble:nth-child(3) { transition-delay: .46s; }
+    .panel.visible .bubble:nth-child(4) { transition-delay: .64s; }
+    .bubble:hover { transform: scale(1.025); z-index: 2; }
+
+    .speaker {
+      font-size: 9px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: .6px;
+      margin-bottom: 2px;
+    }
+    .bubble.soc { border-color: var(--soc); }
+    .bubble.ari { border-color: var(--ari); }
+    .bubble.pao { border-color: var(--pao); }
+    .speaker.soc { color: var(--soc); }
+    .speaker.ari { color: var(--ari); }
+    .speaker.pao { color: var(--pao); }
+
+    .brow { display: flex; gap: 6px; flex-wrap: wrap; }
+    .brow .bubble { flex: 1; min-width: 105px; }
+
+    /* ── SPARKLES ── */
+    .sparkle {
+      position: absolute; pointer-events: none;
+      font-size: 16px; z-index: 0; opacity: .5;
+      animation: spkFloat 3s ease-in-out infinite;
+    }
+    @keyframes spkFloat {
+      0%,100% { transform: translateY(0) rotate(0); opacity: .5; }
+      50%      { transform: translateY(-10px) rotate(18deg); opacity: .9; }
+    }
+
+    /* ── MORAL ── */
+    .moral {
+      margin-top: 20px;
+      border: 3px solid var(--ink);
+      border-radius: 12px;
+      background: #fefce8;
+      box-shadow: var(--shadow);
+      padding: 20px 24px;
+      text-align: center;
+      opacity: 0; transform: translateY(20px);
+      transition: opacity .6s, transform .6s;
+    }
+    .moral.visible { opacity: 1; transform: translateY(0); }
+    .moral-title {
+      font-family: 'Bangers', cursive;
+      font-size: 26px; letter-spacing: 2px;
+      margin-bottom: 10px;
+      display: inline-block;
+      animation: starPulse 2.5s ease-in-out infinite;
+    }
+    @keyframes starPulse {
+      0%,100% { transform: scale(1); }
+      50%      { transform: scale(1.06); }
+    }
+    .moral-text {
+      font-size: 14px; line-height: 1.75; color: #444;
+    }
+
+    /* ── BURST ON CLICK ── */
+    @keyframes burstFly {
+      0%   { opacity:1; transform: translate(0,0) scale(1); }
+      100% { opacity:0; transform: translate(var(--dx),var(--dy)) scale(.2); }
+    }
+
+    /* ── GENERAL ANIMS ── */
+    @keyframes fadeUp {
+      from { opacity:0; transform: translateY(14px); }
+      to   { opacity:1; transform: translateY(0); }
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 520px) {
+      .r2 { grid-template-columns: 1fr; }
+      .brow { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="progress"></div>
+<canvas id="particles"></canvas>
+
+<header>
+  <h1>🦉 Chi mi vuole bene davvero?</h1>
+  <p>Una storia su disabilità, bullismo e la forza interiore — con Socrate</p>
+  <p style="font-size:11px;color:#aaa;margin-top:6px;letter-spacing:.3px">Gruppo: Ilenia · Agnese · Giulia · Angelica</p>
+</header>
+
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot" style="background:var(--ari)"></div>Arianna</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--soc)"></div>Socrate</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--pao)"></div>Paolo (bullo)</div>
+</div>
+
+<div class="comic">
+
+  <!-- SCENA 1 -->
+  <div class="scene-label">Scena 1 — Arianna si confida</div>
+  <div class="row r2">
+
+    <div class="panel p-purple">
+      <span class="sparkle" style="top:8px;right:12px;animation-delay:.2s">✨</span>
+      <div class="panel-bg">🌸</div>
+      <div class="panel-inner">
+        <div class="chars">
+          <div class="char"><div class="char-emoji">🧔</div><div class="char-name">Socrate</div></div>
+          <div class="char"><div class="char-emoji">👧</div><div class="char-name">Arianna</div></div>
+        </div>
+        <div class="bubble soc">
+          <div class="speaker soc">Socrate</div>
+          Dimmi, o giovane, che cosa ti turba?
+        </div>
+        <div class="bubble ari">
+          <div class="speaker ari">Arianna</div>
+          Soffro di una disabilità e non riesco a capire chi mi vuole bene davvero. 😔
+        </div>
+      </div>
+    </div>
+
+    <div class="panel p-rose">
+      <span class="sparkle" style="top:10px;left:10px;animation-delay:.7s">💔</span>
+      <div class="panel-bg">😢</div>
+      <div class="panel-inner">
+        <div class="chars">
+          <div class="char"><div class="char-emoji">👧</div><div class="char-name">Arianna</div></div>
+        </div>
+        <div class="bubble soc">
+          <div class="speaker soc">Socrate</div>
+          Cosa ti viene detto, mia cara?
+        </div>
+        <div class="bubble ari">
+          <div class="speaker ari">Arianna</div>
+          Che non capisco nulla, che ho una brutta faccia... che con la testa che mi ritrovo sarò solo una fallita. 😢
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- SCENA 2 -->
+  <div class="scene-label">Scena 2 — Socrate aiuta Arianna a capire</div>
+  <div class="row r2">
+
+    <div class="panel p-purple">
+      <span class="sparkle" style="top:8px;right:10px;animation-delay:.4s">💡</span>
+      <div class="panel-bg">💜</div>
+      <div class="panel-inner">
+        <div class="chars">
+          <div class="char"><div class="char-emoji">🧔</div><div class="char-name">Socrate</div></div>
+          <div class="char"><div class="char-emoji">👧</div><div class="char-name">Arianna</div></div>
+        </div>
+        <div class="bubble soc">
+          <div class="speaker soc">Socrate</div>
+          Chi ti vuole veramente bene vede la tua disabilità come una forza o come una debolezza?
+        </div>
+        <div class="bubble ari">
+          <div class="speaker ari">Arianna</div>
+          Come una forza, credo. 💜
+        </div>
+      </div>
+    </div>
+
+    <div class="panel p-green">
+      <span class="sparkle" style="bottom:10px;right:10px;animation-delay:1s">🌱</span>
+      <div class="panel-bg">💚</div>
+      <div class="panel-inner">
+        <div class="chars">
+          <div class="char"><div class="char-emoji">👧</div><div class="char-name">Arianna</div></div>
+        </div>
+        <div class="bubble soc">
+          <div class="speaker soc">Socrate</div>
+          Allora, le persone che ti circondano ti vogliono bene?
+        </div>
+        <div class="bubble ari">
+          <div class="speaker ari">Arianna</div>
+          Chi mi prende in giro no. Ma la mia famiglia sì — mi fa sentire accettata! 💚
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- SCENA 3 -->
+  <div class="scene-label">Scena 3 — Socrate affronta Paolo il bullo</div>
+  <div class="row r2">
+
+    <div class="panel p-amber">
+      <span class="sparkle" style="top:8px;right:14px;animation-delay:.3s">⚡</span>
+      <div class="panel-bg">😤</div>
+      <div class="panel-inner">
+        <div class="chars">
+          <div class="char"><div class="char-emoji">🧔</div><div class="char-name">Socrate</div></div>
+          <div class="char"><div class="char-emoji">😤</div><div class="char-name">Paolo</div></div>
+        </div>
+        <div class="bubble soc">
+          <div class="speaker soc">Socrate</div>
+          Dimmi, Paolo: cerchi amici per valorizzarli o per sminuirli?
+        </div>
+        <div class="bubble pao">
+          <div class="speaker pao">Paolo</div>
+          Spesso li sminuisco... gli altri sono inferiori a me. 😏
+        </div>
+        <div class="bubble soc">
+          <div class="speaker soc">Socrate</div>
+          Chi ti dice che sei il migliore?
+        </div>
+      </div>
+    </div>
+
+    <div class="panel p-amber">
+      <span class="sparkle" style="top:10px;left:10px;animation-delay:.6s">🎭</span>
+      <div class="panel-bg">🤔</div>
+      <div class="panel-inner">
+        <div class="chars">
+          <div class="char"><div class="char-emoji">😤</div><div class="char-name">Paolo</div></div>
+        </div>
+        <div class="bubble pao">
+          <div class="speaker pao">Paolo</div>
+          Le persone che ridono con me mi fanno sentire importante.
+        </div>
+        <div class="bubble soc">
+          <div class="speaker soc">Socrate</div>
+          Ridono perché ti stimano... o perché hanno paura?
+        </div>
+        <div class="bubble pao">
+          <div class="speaker pao">Paolo</div>
+          Non lo so. Ma prendere in giro chi ha difficoltà mi fa sentire più forte. 😬
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- SCENA 4 -->
+  <div class="scene-label">Scena 4 — Il momento della verità</div>
+  <div class="row r2">
+
+    <div class="panel p-rose">
+      <span class="sparkle" style="top:8px;right:10px;animation-delay:.5s">🪞</span>
+      <div class="panel-bg">⚡</div>
+      <div class="panel-inner">
+        <div class="chars">
+          <div class="char"><div class="char-emoji">🧔</div><div class="char-name">Socrate</div></div>
+          <div class="char"><div class="char-emoji">😤</div><div class="char-name">Paolo</div></div>
+        </div>
+        <div class="bubble soc">
+          <div class="speaker soc">Socrate</div>
+          Ed è proprio qui che ti sbagli: ti paragoni a persone con difficoltà per sentirti forte?
+        </div>
+        <div class="bubble pao">
+          <div class="speaker pao">Paolo</div>
+          Forse hai ragione... 😟
+        </div>
+      </div>
+    </div>
+
+    <div class="panel p-green">
+      <span class="sparkle" style="top:8px;left:12px;animation-delay:.8s">🌟</span>
+      <div class="panel-bg">💡</div>
+      <div class="panel-inner">
+        <div class="chars">
+          <div class="char"><div class="char-emoji">😟</div><div class="char-name">Paolo</div></div>
+        </div>
+        <div class="bubble pao">
+          <div class="speaker pao">Paolo</div>
+          Le mie insicurezze mi portano a sminuire gli altri per avere l'approvazione altrui. Ho capito. 😔
+        </div>
+        <div class="bubble soc">
+          <div class="speaker soc">Socrate</div>
+          Conoscere sé stessi è il primo passo verso la vera forza. 🌱
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- MORALE -->
+  <div class="moral">
+    <div class="moral-title">🌟 La Morale 🌟</div>
+    <div class="moral-text">
+      Chi ci vuole bene vede la nostra diversità come una <strong>forza</strong>.<br>
+      Chi sminuisce gli altri nasconde le proprie <strong>insicurezze</strong>.<br>
+      La vera forza è <strong>accettare sé stessi</strong> e rispettare gli altri.
+    </div>
+  </div>
+
+</div><!-- fine .comic -->
+
+<script>
+/* PROGRESS BAR */
+const bar = document.getElementById('progress');
+window.addEventListener('scroll', () => {
+  const max = document.body.scrollHeight - window.innerHeight;
+  bar.style.width = (window.scrollY / max * 100) + '%';
+});
+
+/* INTERSECTION OBSERVER */
+const targets = document.querySelectorAll('.panel, .scene-label, .moral');
+const io = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('visible');
+      io.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.1 });
+targets.forEach(el => io.observe(el));
+
+/* STAGGER SIBLINGS */
+document.querySelectorAll('.row').forEach(row => {
+  row.querySelectorAll('.panel').forEach((p, i) => {
+    p.style.transitionDelay = (i * 0.13) + 's';
+  });
+});
+
+/* BURST ON CLICK */
+const burst = ['💜','✨','💫','🌟','❤️','🌱','🦋','💚'];
+document.querySelectorAll('.panel').forEach(panel => {
+  panel.addEventListener('click', e => {
+    const rect = panel.getBoundingClientRect();
+    for (let i = 0; i < 6; i++) {
+      const el = document.createElement('span');
+      el.textContent = burst[Math.floor(Math.random() * burst.length)];
+      el.style.cssText = `
+        position:fixed;
+        left:${e.clientX}px; top:${e.clientY}px;
+        font-size:${16 + Math.random()*16}px;
+        pointer-events:none; z-index:9999;
+        animation: burstFly .95s ease forwards;
+        --dx: ${(Math.random()-0.5)*100}px;
+        --dy: ${-(30 + Math.random()*80)}px;
+      `;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 1000);
+    }
+  });
+});
+
+/* PARTICLES */
+const canvas = document.getElementById('particles');
+const ctx = canvas.getContext('2d');
+let W, H;
+function resize() {
+  W = canvas.width  = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', resize);
+
+const COLS = ['#7C3AED','#2A8A4C','#DC2626','#c4b5fd','#86efac'];
+const dots = Array.from({length: 30}, () => ({
+  x: Math.random() * window.innerWidth,
+  y: Math.random() * window.innerHeight,
+  r: 1.5 + Math.random() * 3,
+  dx: (Math.random() - 0.5) * 0.45,
+  dy: (Math.random() - 0.5) * 0.45,
+  color: COLS[Math.floor(Math.random() * COLS.length)],
+  a: 0.25 + Math.random() * 0.45
+}));
+
+(function draw() {
+  ctx.clearRect(0, 0, W, H);
+  dots.forEach(d => {
+    ctx.beginPath();
+    ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+    ctx.fillStyle = d.color + Math.floor(d.a * 255).toString(16).padStart(2,'0');
+    ctx.fill();
+    d.x += d.dx; d.y += d.dy;
+    if (d.x < 0 || d.x > W) d.dx *= -1;
+    if (d.y < 0 || d.y > H) d.dy *= -1;
+  });
+  requestAnimationFrame(draw);
+})();
+</script>
+
+<style>
+@keyframes burstFly {
+  0%   { opacity:1; transform: translate(0,0) scale(1); }
+  100% { opacity:0; transform: translate(var(--dx), var(--dy)) scale(.15); }
+}
+</style>
+</body>
+</html>
